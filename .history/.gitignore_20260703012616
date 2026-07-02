@@ -1,0 +1,16 @@
+# Virtual Environment
+.venv311/
+venv/
+ENV/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Local Hadoop & Spark Files
+hadoop-env/
+checkpoint/
+checkpoint_agg/
+
+# IDE files
+.vscode/
