@@ -1,0 +1,15 @@
+superset:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: superset_dashboard
+    depends_on:
+      - postgres
+    ports:
+      - "8088:8088"
+    environment:
+      - SUPERSET_SECRET_KEY=rahasia_de_123
+      - TALISMAN_ENABLED=False
+    user: "root"
+    networks:
+      - de_network

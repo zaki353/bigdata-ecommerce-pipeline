@@ -1,5 +1,8 @@
 import os
+import shutil
+import subprocess
 import sys
+import time
 import urllib.request
 
 # --- TRICK CORE: DOWNLOAD & LOCK REKAYASA HADOOP HOME ---
@@ -10,82 +13,154 @@ HADOOP_BIN = os.path.join(HADOOP_DIR, "bin")
 if not os.path.exists(HADOOP_BIN):
     os.makedirs(HADOOP_BIN)
 
-# Jalur file kritis Windows
 WINUTILS_EXE = os.path.join(HADOOP_BIN, "winutils.exe")
 HADOOP_DLL = os.path.join(HADOOP_BIN, "hadoop.dll")
 
-# Unduh otomatis komponen asli bypass Windows langsung dari repositori terverifikasi
+def download_file(urls, destination):
+    for url in urls:
+        try:
+            print(f"[SYSTEM] Mencoba unduh {os.path.basename(destination)} dari {url}")
+            urllib.request.urlretrieve(url, destination)
+            print(f"[SYSTEM] Berhasil mengunduh {os.path.basename(destination)}")
+            return True
+        except Exception as e:
+            print(f"[SYSTEM] Gagal mengunduh dari {url}: {e}")
+    return False
+
 if not os.path.exists(WINUTILS_EXE):
-    print("[SYSTEM] Menyuntikkan winutils.exe ke sistem lokal...")
-    try:
-        urllib.request.urlretrieve("https://github.com/cdarlint/winutils/raw/master/hadoop-3.3.5/bin/winutils.exe", WINUTILS_EXE)
-    except Exception as e:
-        print(f"Gagal unduh winutils: {e}")
+    download_file([
+        "https://github.com/cdarlint/winutils/raw/master/hadoop-3.3.5/bin/winutils.exe",
+        "https://raw.githubusercontent.com/cdarlint/winutils/master/hadoop-3.3.5/bin/winutils.exe"
+    ], WINUTILS_EXE)
 
 if not os.path.exists(HADOOP_DLL):
-    print("[SYSTEM] Menyuntikkan hadoop.dll ke sistem inti...")
-    try:
-        urllib.request.urlretrieve("https://github.com/cdarlint/winutils/raw/master/hadoop-3.3.5/bin/hadoop.dll", HADOOP_DLL)
-    except Exception as e:
-        print(f"Gagal unduh hadoop.dll: {e}")
+    download_file([
+        "https://github.com/cdarlint/winutils/raw/master/hadoop-3.3.5/bin/hadoop.dll",
+        "https://raw.githubusercontent.com/cdarlint/winutils/master/hadoop-3.3.5/bin/hadoop.dll"
+    ], HADOOP_DLL)
 
-# DAFTARKAN INTERNALS KE WINDOWS ENVIRONMENT (Wajib Sebelum Import PySpark)
 os.environ["HADOOP_HOME"] = HADOOP_DIR
+os.environ["HADOOP_COMMON_LIB_NATIVE_DIR"] = HADOOP_BIN
 sys.path.append(HADOOP_BIN)
-os.environ["PATH"] = HADOOP_BIN + os.path.pathsep + os.environ.get("PATH", "")
+os.environ["PATH"] = HADOOP_BIN + os.pathsep + os.environ.get("PATH", "")
+os.environ["JAVA_LIBRARY_PATH"] = HADOOP_BIN + os.pathsep + os.environ.get("JAVA_LIBRARY_PATH", "")
 
-# Set konfigurasi Python & Memori
+def ensure_project_python():
+    if os.name == "nt":
+        candidate = os.path.join(PROJECT_DIR, ".venv311", "Scripts", "python.exe")
+    else:
+        candidate = os.path.join(PROJECT_DIR, ".venv311", "bin", "python")
+
+    if os.path.exists(candidate) and os.path.abspath(sys.executable) != os.path.abspath(candidate):
+        print(f"[SYSTEM] Menjalankan ulang skrip dengan interpreter proyek: {candidate}")
+        os.execv(candidate, [candidate, __file__] + sys.argv[1:])
+
+ensure_project_python()
+
 os.environ["PYSPARK_PYTHON"] = sys.executable
 os.environ["_JAVA_OPTIONS"] = "-Xms512m -Xmx1024m"
 os.environ["SPARK_LOCAL_IP"] = "127.0.0.1"
 
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, from_json
+from pyspark.sql.functions import col, from_json, to_timestamp, window, count, sum
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType
 
+def ensure_local_services():
+    compose_file = os.path.join(PROJECT_DIR, "docker-compose.yml")
+    if not os.path.exists(compose_file):
+        return
 
-# 1. Fungsi penulisan batch data ke PostgreSQL Docker
-def write_to_postgres(df, batch_id):
-    print(f"[BATCH {batch_id}] Menyimpan data transaksi premium ke PostgreSQL...")
-    df.write \
-        .format("jdbc") \
-        .option("url", "jdbc:postgresql://127.0.0.1:5432/ecommerce_db") \
-        .option("driver", "org.postgresql.Driver") \
-        .option("dbtable", "premium_clicks") \
-        .option("user", "de_user") \
-        .option("password", "de_password") \
-        .mode("append") \
-        .save()
+    if shutil.which("docker") is None:
+        print("[WARN] Docker CLI tidak ditemukan, melewati startup layanan Kafka/PostgreSQL")
+        return
 
+    print("[SYSTEM] Menyiapkan layanan Kafka dan PostgreSQL lewat Docker...")
+    subprocess.run(
+        ["docker", "compose", "-f", compose_file, "up", "-d"],
+        cwd=PROJECT_DIR,
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+    time.sleep(5)
+
+def write_aggregated_to_postgres(df, batch_id):
+    print(f"[BATCH {batch_id}] Menyimpan ringkasan data per menit...")
+    try:
+        (df.write
+            .format("jdbc")
+            .option("url", "jdbc:postgresql://127.0.0.1:5432/ecommerce_db")
+            .option("driver", "org.postgresql.Driver")
+            .option("dbtable", "aggregated_premium_clicks")
+            .option("user", "de_user")
+            .option("password", "de_password")
+            .mode("append")
+            .save())
+        print(f"[OK] Batch {batch_id} tersimpan ke PostgreSQL")
+    except Exception as exc:
+        print(f"[WARN] Gagal menulis ke PostgreSQL: {exc}")
+        output_dir = os.path.join(PROJECT_DIR, "output", f"batch_{batch_id}")
+        os.makedirs(output_dir, exist_ok=True)
+        df.coalesce(1).write.mode("append").parquet(output_dir)
+        print(f"[OK] Batch {batch_id} tersimpan ke folder lokal: {output_dir}")
 
 def main():
     print("\n==========================================================")
     print("Menginisialisasi Sesi Spark (Engine Pemroses Data)...")
     print("==========================================================")
+    
+    IVY_DIR = os.path.join(PROJECT_DIR, "ivy_cache")
+    os.makedirs(IVY_DIR, exist_ok=True)
+    os.makedirs("C:/temp/spark_local", exist_ok=True)
+    os.makedirs("C:/temp/spark_warehouse", exist_ok=True)
+    os.makedirs("C:/temp/spark_tmp", exist_ok=True)
 
-    # Inisialisasi Spark Session + Menyuntikkan package Kafka & Postgres Driver
-    spark = SparkSession.builder \
-        .master("local[2]") \
-        .appName("EcommerceStreamProcessor") \
-        .config("spark.jars.packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1,org.postgresql:postgresql:42.7.3") \
-        .config("spark.sql.shuffle.partitions", "2") \
-        .config("spark.driver.bindAddress", "127.0.0.1") \
-        .config("spark.driver.host", "127.0.0.1") \
-        .getOrCreate()
+    checkpoint_dir = os.path.join(PROJECT_DIR, "checkpoint_agg")
+    if os.path.exists(checkpoint_dir):
+        try:
+            shutil.rmtree(checkpoint_dir)
+        except Exception:
+            pass
+
+    ensure_local_services()
+
+    spark = (SparkSession.builder
+        .master("local[2]")
+        .appName("EcommerceStreamProcessor")
+        .config("spark.jars.packages", "org.apache.spark:spark-sql-kafka-0-10_2.13:4.1.2,org.postgresql:postgresql:42.7.3")
+        .config("spark.jars.ivy", IVY_DIR)
+        .config("spark.local.dir", "C:/temp/spark_local")
+        .config("spark.sql.warehouse.dir", "file:///C:/temp/spark_warehouse")
+        .config("spark.driver.extraJavaOptions", "-Djava.io.tmpdir=C:/temp/spark_tmp")
+        .config("spark.sql.shuffle.partitions", "1")
+        .config("spark.driver.bindAddress", "127.0.0.1")
+        .config("spark.driver.host", "127.0.0.1")
+        .config("spark.sql.streaming.forceDeleteTempCheckpointLocation", "true")
+        .config("spark.sql.adaptive.enabled", "false")
+        .config("spark.sql.streaming.metricsEnabled", "false")
+        .getOrCreate())
 
     spark.sparkContext.setLogLevel("WARN")
 
+    try:
+        log4jLogger = spark._jvm.org.apache.log4j
+        log4jLogger.LogManager.getLogger("org.apache.spark.util.ShutdownHookManager").setLevel(log4jLogger.Level.OFF)
+        log4jLogger.LogManager.getLogger("org.apache.spark.SparkEnv").setLevel(log4jLogger.Level.OFF)
+    except Exception:
+        pass
+
     print("\n[OK] Menghubungkan ke Kafka Broker di 127.0.0.1:9092...")
 
-    # 2. Membaca Aliran Stream dari Kafka Topic
-    kafka_df = spark.readStream \
-        .format("kafka") \
-        .option("kafka.bootstrap.servers", "127.0.0.1:9092") \
-        .option("subscribe", "ecommerce-clicks") \
-        .option("startingOffsets", "earliest") \
-        .load()
+    kafka_df = (spark.readStream
+        .format("kafka")
+        .option("kafka.bootstrap.servers", "127.0.0.1:9092")
+        .option("subscribe", "ecommerce-clicks")
+        .option("startingOffsets", "earliest")
+        .option("failOnDataLoss", "false")
+        .option("kafka.security.protocol", "PLAINTEXT")
+        .load())
 
-    # 3. Definisikan Schema Data JSON sesuai Generator
     schema = StructType([
         StructField("timestamp", StringType(), True),
         StructField("user_id", IntegerType(), True),
@@ -97,24 +172,44 @@ def main():
         StructField("device", StringType(), True)
     ])
 
-    # 4. Transformasi Data: Mengubah Binary Kafka ke Struktur Tabel
-    converted_df = kafka_df.selectExpr("CAST(value AS STRING) as json_payload") \
-        .select(from_json(col("json_payload"), schema).alias("data")) \
+    converted_df = (kafka_df.selectExpr("CAST(value AS STRING) as json_payload")
+        .select(from_json(col("json_payload"), schema).alias("data"))
         .select("data.*")
+        .withColumn("event_time", to_timestamp(col("timestamp"), "yyyy-MM-dd HH:mm:ss")))
 
-    # 5. Filter Data: Hanya mengambil produk bernilai tinggi (> 100.000)
-    high_value_clicks = converted_df.filter(col("price") > 100000)
+    aggregated_df = (converted_df
+        .filter(col("price") > 100000)
+        .groupBy(
+            window(col("event_time"), "1 minute"),
+            col("product_name")
+        )
+        .agg(
+            count("*").alias("total_klik"),
+            sum("price").alias("total_pendapatan")
+        )
+        .select(
+            col("window.start").cast("string").alias("window_start"),
+            col("window.end").cast("string").alias("window_end"),
+            col("product_name").alias("nama_produk"),
+            col("total_klik"),
+            col("total_pendapatan")
+        ))
 
-    print("[SYSTEM] Aliran Data Diaktifkan! Menunggu data masuk dari Kafka...\n")
+    print("[SYSTEM] Engine Agregasi Windowing Aktif! Menunggu data...\n")
     
-    # 6. Jalankan Sink Streaming Menggunakan ForeachBatch menuju Postgres
-    query = high_value_clicks.writeStream \
-        .foreachBatch(write_to_postgres) \
-        .option("checkpointLocation", "./checkpoint") \
-        .start()
+    query = (aggregated_df.writeStream
+        .foreachBatch(write_aggregated_to_postgres)
+        .outputMode("update")
+        .option("checkpointLocation", "./checkpoint_agg")
+        .trigger(processingTime="5 seconds")
+        .start())
 
-    query.awaitTermination()
-
+    try:
+        query.awaitTermination()
+    except Exception as exc:
+        print(f"[WARN] Aliran streaming terhenti: {exc}")
+    finally:
+        query.stop()
 
 if __name__ == "__main__":
     main()
