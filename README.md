@@ -81,15 +81,22 @@ Ikuti petunjuk di bawah ini untuk menjalankan seluruh stack pipeline dan Apache 
 
 Struktur folder dalam proyek ini tersusun sebagai berikut:
 
+## 📂 5. Repository Structure
+
+```text
 bigdata-ecommerce-pipeline/
-│
-├── assets/                  # Dokumentasi gambar & diagram
-├── config/                  # Konfigurasi database dan Apache Superset
-├── datasets/                # Sample data mentah (CSV/JSON/Parquet)
-├── scripts/                 # Script pengolahan & transformasi data (Python/Spark/SQL)
-├── docker-compose.yml       # Konfigurasi container Docker
-├── requirements.txt         # Dependensi library Python
-└── README.md                # Dokumentasi utama proyek
+├── assets/
+│   └── architecture.png      # Gambar arsitektur & diagram
+├── config/
+│   └── superset_config.py    # Konfigurasi Apache Superset
+├── datasets/
+│   └── raw_data.csv          # Sample data mentah e-commerce
+├── scripts/
+│   └── run_pipeline.py       # Script transformasi data
+├── docker-compose.yml        # Konfigurasi container Docker
+├── requirements.txt          # Dependensi library Python
+└── README.md                 # Dokumentasi utama proyek
+```
 
 ---
 
