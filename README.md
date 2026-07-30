@@ -81,7 +81,6 @@ Ikuti petunjuk di bawah ini untuk menjalankan seluruh stack pipeline dan Apache 
 
 Struktur folder dalam proyek ini tersusun sebagai berikut:
 
-## 📂 5. Repository Structure
 
 ```text
 bigdata-ecommerce-pipeline/
