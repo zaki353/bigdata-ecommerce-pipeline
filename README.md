@@ -26,8 +26,6 @@ Alur data diolah dari data mentah (*raw data*) e-commerce hingga siap dikonsumsi
 
 ![E-Commerce Big Data Architecture Pipeline](https://lh3.googleusercontent.com/d/1Xy8Gis7L6x_Sample_Pipeline_Image_Or_Local_Path)
 
-*(Catatan: Anda juga bisa mengunggah file gambar ke folder `assets/` di repositori ini, lalu memanggilnya dengan format `![Architecture](assets/architecture.png)`)*
-
 ### Stack Teknis yang Digunakan:
 
 | Komponen | Teknologi | Deskripsi / Peran |
@@ -44,3 +42,18 @@ Alur data diolah dari data mentah (*raw data*) e-commerce hingga siap dikonsumsi
 ## 📊 3. Apache Superset Dashboard Showcase
 
 Berikut adalah contoh visualisasi dan metrik utama e-commerce yang ditampilkan dalam dashboard **Apache Superset**:
+
+```text
++-----------------------------------------------------------------------+
+|                         E-COMMERCE OVERVIEW                           |
++-------------------+--------------------+------------------------------+
+|  TOTAL REVENUE    |   TOTAL ORDERS     |    AVG ORDER VALUE (AOV)     |
+|   $1,250,000      |      45,210        |            $27.65            |
++-------------------+--------------------+------------------------------+
+|                                                                       |
+|  [ Chart: Monthly Sales Trend ]     [ Chart: Top Categories ]        |
+|  Jan : =====                        1. Electronics  [35%]            |
+|  Feb : =======                      2. Fashion      [25%]            |
+|  Mar : ==========                   3. Home & Living[20%]            |
+|                                                                       |
++-----------------------------------------------------------------------+
