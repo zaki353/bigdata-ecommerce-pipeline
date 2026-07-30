@@ -41,12 +41,23 @@ Alur data diolah dari data mentah e-commerce hingga siap dikonsumsi di dashboard
 
 ## 📊 3. Apache Superset Dashboard Showcase
 
-Berikut adalah metrik dan analisis utama e-commerce yang ditampilkan dalam dashboard **Apache Superset**:
+Berikut adalah contoh visualisasi dan metrik utama e-commerce yang ditampilkan dalam dashboard **Apache Superset**:
 
-### 💡 Key Metrics & Insights yang Disajikan:
-1. **Sales & Revenue Performance:** Menampilkan total GMV, jumlah transaksi, dan Average Order Value (AOV).
-2. **Customer Segmentation:** Analisis demografi pelanggan, tingkat pembeli berulang (repeat buyer), dan risiko churn.
-3. **Product Inventory Analytics:** Kategori produk yang paling cepat terjual (fast-moving vs slow-moving).
+```text
++-----------------------------------------------------------------------+
+|                         E-COMMERCE OVERVIEW                           |
++-------------------+--------------------+------------------------------+
+|  TOTAL REVENUE    |   TOTAL ORDERS     |    AVG ORDER VALUE (AOV)     |
+|   $1,250,000      |      45,210        |            $27.65            |
++-------------------+--------------------+------------------------------+
+|                                                                       |
+|  [ Chart: Monthly Sales Trend ]     [ Chart: Top Categories ]        |
+|  Jan : =====                        1. Electronics  [35%]            |
+|  Feb : =======                      2. Fashion      [25%]            |
+|  Mar : ==========                   3. Home & Living[20%]            |
+|                                                                       |
++-----------------------------------------------------------------------+
+```
 
 ---
 
