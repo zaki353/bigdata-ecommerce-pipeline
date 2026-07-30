@@ -22,46 +22,25 @@ Proyek ini bertujuan untuk membangun infrastruktur data pipeline yang efisien da
 
 ## 📐 2. Architecture & Tech Stack
 
-![Data Architecture Diagram](https://via.placeholder.com/800x400.png?text=Ganti+Dengan+Diagram+Arsitektur+Kamu)  
-*(Tambahkan gambar diagram alur data kamu di sini)*
+Alur data diolah dari data mentah (*raw data*) e-commerce hingga siap dikonsumsi di dashboard Apache Superset melalui arsitektur berikut:
 
- pipeline data dibangun menggunakan teknologi berikut:
+![E-Commerce Big Data Architecture Pipeline](https://lh3.googleusercontent.com/d/1Xy8Gis7L6x_Sample_Pipeline_Image_Or_Local_Path)
+
+*(Catatan: Anda juga bisa mengunggah file gambar ke folder `assets/` di repositori ini, lalu memanggilnya dengan format `![Architecture](assets/architecture.png)`)*
+
+### Stack Teknis yang Digunakan:
 
 | Komponen | Teknologi | Deskripsi / Peran |
 | :--- | :--- | :--- |
-| **Data Ingestion** | [Tulis Tools, contoh: Apache Kafka / PySpark / Python] | Mengambil data mentah dari *source* e-commerce. |
-| **Data Processing** | [Tulis Tools, contoh: Spark / dbt / Pandas] | Pembersihan data, transformasi schema, dan agregasi. |
-| **Data Warehouse** | [Tulis Tools, contoh: PostgreSQL / ClickHouse / BigQuery] | Penyimpanan data terstruktur (*data mart*) untuk kueri cepat. |
+| **Data Ingestion** | Apache Kafka / Python Script | Mengambil data mentah dari *source* transaksi e-commerce. |
+| **Data Processing** | Apache Spark (PySpark) / Pandas | Pembersihan data, transformasi schema, dan agregasi data besar. |
+| **Data Storage / Lake** | Hadoop HDFS / Cloud Storage | Penyimpanan data terdistribusi untuk pengolahan skala besar. |
+| **Data Warehouse** | ClickHouse / PostgreSQL | Database OLAP terstruktur untuk menangani kueri analitis cepat. |
 | **Visualization / BI** | **Apache Superset** | Pembuatan dashboard analitis interaktif untuk pemangku kepentingan. |
-| **Orchestration / Infra**| [Tulis Tools, contoh: Airflow / Docker] | Kontainerisasi dan penjadwalan alur kerja *pipeline*. |
+| **Infrastructure** | Docker & Docker Compose | Kontainerisasi lingkungan agar aplikasi mudah dijalankan kembali (*reproducible*). |
 
 ---
 
 ## 📊 3. Apache Superset Dashboard Showcase
 
-Berikut adalah tampilan dashboard interaktif yang dibangun di atas Apache Superset untuk memantau KPI utama e-commerce:
-
-![Superset Dashboard Preview 1](https://via.placeholder.com/800x450.png?text=Screenshot+Dashboard+Superset+1)
-
-### 💡 Key Metrics & Insights Disajikan:
-1. **Sales & Revenue Performance:** Menampilkan total GMV, jumlah transaksi, dan *Average Order Value* (AOV).
-2. **Customer Segmentation:** Analisis demografi pelanggan dan tingkat *churn*.
-3. **Product Inventory Analytics:** Kategori produk yang paling cepat terjual (*fast-moving* vs *slow-moving*).
-
----
-
-## 🚀 4. How to Run Locally
-
-Ikuti petunjuk di bawah ini untuk menjalankan seluruh *stack* pipeline dan Apache Superset di lingkungan lokal kamu.
-
-### Prasyarat (*Prerequisites*)
-* Docker & Docker Compose terinstall
-* Git
-* RAM minimal 8 GB (direkomendasikan)
-
-### Langkah-Langkah Instalasi
-
-1. **Clone Repositori Ini**
-   ```bash
-   git clone [https://github.com/zaki353/bigdata-ecommerce-pipeline.git](https://github.com/zaki353/bigdata-ecommerce-pipeline.git)
-   cd bigdata-ecommerce-pipeline
+Berikut adalah contoh visualisasi dan metrik utama e-commerce yang ditampilkan dalam dashboard **Apache Superset**:
