@@ -65,7 +65,7 @@ Berikut adalah contoh visualisasi dan metrik utama e-commerce yang ditampilkan d
 
 ---
 
-## 🚀 4. How to Run Locally
+**## 🚀 4. How to Run Locally**
 
 Ikuti petunjuk di bawah ini untuk menjalankan seluruh *stack* pipeline dan Apache Superset di lingkungan lokal kamu.
 
