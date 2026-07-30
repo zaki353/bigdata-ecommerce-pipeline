@@ -57,3 +57,48 @@ Berikut adalah contoh visualisasi dan metrik utama e-commerce yang ditampilkan d
 |  Mar : ==========                   3. Home & Living[20%]            |
 |                                                                       |
 +-----------------------------------------------------------------------+
+
+### 💡 Key Metrics & Insights yang Disajikan:
+1. **Sales & Revenue Performance:** Menampilkan total GMV, jumlah transaksi, dan *Average Order Value* (AOV).
+2. **Customer Segmentation:** Analisis demografi pelanggan, tingkat pembeli berulang (*repeat buyer*), dan risiko *churn*.
+3. **Product Inventory Analytics:** Kategori produk yang paling cepat terjual (*fast-moving* vs *slow-moving*).
+
+---
+
+## 🚀 4. How to Run Locally
+
+Ikuti petunjuk di bawah ini untuk menjalankan seluruh *stack* pipeline dan Apache Superset di lingkungan lokal kamu.
+
+### Prasyarat (*Prerequisites*)
+* **Docker** & **Docker Compose** terinstall di perangkat.
+* Git
+* RAM minimal 8 GB (direkomendasikan untuk menjalankan container Big Data).
+
+### Langkah-Langkah Instalasi
+
+1. **Clone Repositori Ini**
+   ```bash
+   git clone [https://github.com/zaki353/bigdata-ecommerce-pipeline.git](https://github.com/zaki353/bigdata-ecommerce-pipeline.git)
+   cd bigdata-ecommerce-pipeline
+   
+2. **Jalankan Environment via Docker**
+   docker-compose up -d
+3. **Akses Apache Superset**
+
+    Buka browser dan arahkan ke: http://localhost:8088
+
+    Username: admin | Password: admin (atau sesuaikan credential-mu)
+4. **Jalankan data pipline kamu**
+    python scripts/run_pipeline.py
+
+ ##  📂 5. Repository Structure
+
+  bigdata-ecommerce-pipeline/
+│
+├── assets/                  # Dokumentasi gambar & diagram
+├── config/                  # Konfigurasi database dan Apache Superset
+├── datasets/                # Sample data mentah (CSV/JSON/Parquet)
+├── scripts/                 # Script pengolahan & transformasi data (Python/Spark/SQL)
+├── docker-compose.yml       # Konfigurasi container Docker
+├── requirements.txt         # Dependensi library Python
+└── README.md                # Dokumentasi utama proyek
