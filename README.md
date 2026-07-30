@@ -43,7 +43,6 @@ Alur data diolah dari data mentah (*raw data*) e-commerce hingga siap dikonsumsi
 
 Berikut adalah contoh visualisasi dan metrik utama e-commerce yang ditampilkan dalam dashboard **Apache Superset**:
 
-```text
 +-----------------------------------------------------------------------+
 |                         E-COMMERCE OVERVIEW                           |
 +-------------------+--------------------+------------------------------+
@@ -65,7 +64,7 @@ Berikut adalah contoh visualisasi dan metrik utama e-commerce yang ditampilkan d
 
 ---
 
-**## 🚀 4. How to Run Locally**
+## 🚀 4. How to Run Locally
 
 Ikuti petunjuk di bawah ini untuk menjalankan seluruh *stack* pipeline dan Apache Superset di lingkungan lokal kamu.
 
@@ -77,23 +76,24 @@ Ikuti petunjuk di bawah ini untuk menjalankan seluruh *stack* pipeline dan Apach
 ### Langkah-Langkah Instalasi
 
 1. **Clone Repositori Ini**
-   ```bash
-   git clone [https://github.com/zaki353/bigdata-ecommerce-pipeline.git](https://github.com/zaki353/bigdata-ecommerce-pipeline.git)
+   git clone https://github.com/zaki353/bigdata-ecommerce-pipeline.git
    cd bigdata-ecommerce-pipeline
-   
+
 2. **Jalankan Environment via Docker**
    docker-compose up -d
+
 3. **Akses Apache Superset**
+   * Buka browser dan arahkan ke: `http://localhost:8088`
+   * **Username:** `admin` | **Password:** `admin` *(atau sesuaikan credential-mu)*
 
-    Buka browser dan arahkan ke: http://localhost:8088
+4. **Jalankan Data Pipeline**
+   python scripts/run_pipeline.py
 
-    Username: admin | Password: admin (atau sesuaikan credential-mu)
-4. **Jalankan data pipline kamu**
-    python scripts/run_pipeline.py
+---
 
- ##  📂 5. Repository Structure
+## 📂 5. Repository Structure
 
-  bigdata-ecommerce-pipeline/
+bigdata-ecommerce-pipeline/
 │
 ├── assets/                  # Dokumentasi gambar & diagram
 ├── config/                  # Konfigurasi database dan Apache Superset
@@ -102,3 +102,13 @@ Ikuti petunjuk di bawah ini untuk menjalankan seluruh *stack* pipeline dan Apach
 ├── docker-compose.yml       # Konfigurasi container Docker
 ├── requirements.txt         # Dependensi library Python
 └── README.md                # Dokumentasi utama proyek
+
+---
+
+## 📬 Contact & Connect
+
+Dibuat oleh **Zaki** – Jangan ragu untuk berdiskusi atau memberikan masukan!
+
+* 💼 **LinkedIn:** [linkedin.com/in/zaki](https://linkedin.com)
+* 🐙 **GitHub:** [@zaki353](https://github.com/zaki353)
+* 📧 **Email:** emailkamu@example.com
