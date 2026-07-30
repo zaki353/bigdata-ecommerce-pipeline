@@ -24,7 +24,7 @@ Proyek ini bertujuan untuk membangun infrastruktur data pipeline yang efisien da
 
 Alur data diolah dari data mentah (*raw data*) e-commerce hingga siap dikonsumsi di dashboard Apache Superset melalui arsitektur berikut:
 
-![E-Commerce Big Data Architecture Pipeline](https://lh3.googleusercontent.com/d/1Xy8Gis7L6x_Sample_Pipeline_Image_Or_Local_Path)
+![E-Commerce Big Data Architecture Pipeline]
 
 ### Stack Teknis yang Digunakan:
 
@@ -43,7 +43,7 @@ Alur data diolah dari data mentah (*raw data*) e-commerce hingga siap dikonsumsi
 
 Berikut adalah contoh visualisasi dan metrik utama e-commerce yang ditampilkan dalam dashboard **Apache Superset**:
 
-```text
+
 +-----------------------------------------------------------------------+
 |                         E-COMMERCE OVERVIEW                           |
 +-------------------+--------------------+------------------------------+
